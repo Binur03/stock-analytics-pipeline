@@ -1,0 +1,6 @@
+# Never commit secrets or generated data
+service-account-key.json
+*.json
+stock_prices.csv
+__pycache__/
+*.pyc

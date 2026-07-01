@@ -1,0 +1,30 @@
+name: Daily stock data refresh
+
+# When to run:
+on:
+  schedule:
+    - cron: "0 9 * * *"      # every day at 09:00 UTC (after US market close)
+  workflow_dispatch: {}       # also lets you run it manually with a button
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write service account key from secret
+        run: echo '${{ secrets.GCP_SA_KEY }}' > service-account-key.json
+
+      - name: Run the pipeline
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: service-account-key.json
+        run: python fetch_stock_data.py
